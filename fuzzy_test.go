@@ -40,13 +40,54 @@ func TestFindWithCannedData(t *testing.T) {
 				},
 			},
 		},
+		// same accounting as above, in characters:
+		// (m = 10, e = 0, T = 20) - 6 unmatched chars = 24
 		{
 			"mmt", []string{"mémeTemps"}, []fuzzy.Match{
 				{
 					Str:            "mémeTemps",
 					Index:          0,
 					MatchedIndexes: []int{0, 3, 5},
-					Score:          23,
+					Score:          24,
+				},
+			},
+		},
+		// one unmatched leading character costs the same whatever its byte width:
+		// (-5 leading) + (1 matched - 2 chars) = -6 for each of "xt", "ét", "漢t"
+		{
+			"t", []string{"ét"}, []fuzzy.Match{
+				{
+					Str:            "ét",
+					Index:          0,
+					MatchedIndexes: []int{2},
+					Score:          -6,
+				},
+			},
+		},
+		{
+			"t", []string{"漢t"}, []fuzzy.Match{
+				{
+					Str:            "漢t",
+					Index:          0,
+					MatchedIndexes: []int{3},
+					Score:          -6,
+				},
+			},
+		},
+		// a multi-byte candidate must not be penalised for its byte length
+		{
+			"ab", []string{"azzzzzzb", "ab漢字漢字漢字"}, []fuzzy.Match{
+				{
+					Str:            "ab漢字漢字漢字",
+					Index:          1,
+					MatchedIndexes: []int{0, 1},
+					Score:          9,
+				},
+				{
+					Str:            "azzzzzzb",
+					Index:          0,
+					MatchedIndexes: []int{0, 7},
+					Score:          4,
 				},
 			},
 		},
