@@ -164,12 +164,15 @@ func FindFromIterNoSort(pattern string, it iter.Seq[string]) Matches {
 		patternIndex := 0
 		bestScore := -1
 		matchedIndex := -1
+		matchedRuneIndex := 0
 		currAdjacentMatchBonus := 0
 		var last rune
 		var lastIndex int
 		nextc, nextSize := utf8.DecodeRuneInString(cleanMatchStr)
 		var candidate rune
 		var candidateSize int
+		// runeIndex tracks the same position as j, counted in characters.
+		runeIndex := 0
 		for j := 0; j < len(cleanMatchStr); j += candidateSize {
 			candidate, candidateSize = nextc, nextSize
 			if equalFold(candidate, runes[patternIndex]) {
@@ -194,6 +197,7 @@ func FindFromIterNoSort(pattern string, it iter.Seq[string]) Matches {
 				if score > bestScore {
 					bestScore = score
 					matchedIndex = j
+					matchedRuneIndex = runeIndex
 				}
 			}
 			var nextp rune
@@ -217,7 +221,7 @@ func FindFromIterNoSort(pattern string, it iter.Seq[string]) Matches {
 			if equalFold(nextp, nextc) || nextc == 0 {
 				if matchedIndex > -1 {
 					if len(match.MatchedIndexes) == 0 {
-						penalty := matchedIndex * unmatchedLeadingCharPenalty
+						penalty := matchedRuneIndex * unmatchedLeadingCharPenalty
 						bestScore += max(penalty, maxUnmatchedLeadingCharPenalty)
 					}
 					match.Score += bestScore
@@ -229,9 +233,10 @@ func FindFromIterNoSort(pattern string, it iter.Seq[string]) Matches {
 			}
 			lastIndex = j
 			last = candidate
+			runeIndex++
 		}
 		// apply penalty for each unmatched character
-		penalty := len(match.MatchedIndexes) - len(cleanMatchStr)
+		penalty := len(match.MatchedIndexes) - runeIndex
 		match.Score += penalty
 		if len(match.MatchedIndexes) == len(runes) {
 			matches = append(matches, match)
