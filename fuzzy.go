@@ -19,7 +19,7 @@ type Match struct {
 	Str string
 	// The index of the matched string in the supplied slice.
 	Index int
-	// The indexes of matched characters. Useful for highlighting matches.
+	// The byte offsets of matched runes in Str. Useful for highlighting matches.
 	MatchedIndexes []int
 	// Score used to rank matches
 	Score int

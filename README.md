@@ -37,7 +37,10 @@ go run main.go
 
 ## Usage
 
-The following example prints out matches with the matched chars in bold.
+The following example prints matches with the matched characters in bold.
+
+`MatchedIndexes` contains byte offsets. Ranging over the string gives the byte
+offset and complete rune, so UTF-8 characters are printed and highlighted intact.
 
 ```go
 package main
@@ -56,11 +59,11 @@ func main() {
 	matches := fuzzy.Find(pattern, data)
 
 	for _, match := range matches {
-		for i := 0; i < len(match.Str); i++ {
+		for i, r := range match.Str {
 			if contains(i, match.MatchedIndexes) {
-				fmt.Print(fmt.Sprintf(bold, string(match.Str[i])))
+				fmt.Printf(bold, string(r))
 			} else {
-				fmt.Print(string(match.Str[i]))
+				fmt.Print(string(r))
 			}
 		}
 		fmt.Println()
